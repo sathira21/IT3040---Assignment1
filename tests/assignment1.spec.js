@@ -1,20 +1,19 @@
 const { test, expect } = require('@playwright/test');
 
-// ======================================================
+
 // CONFIGURATION
-// ======================================================
 const URL = 'https://www.swifttranslator.com/';
 const INPUT_SELECTOR = 'textarea[placeholder="Input Your Singlish Text Here."]'; 
 const OUTPUT_SELECTOR = 'div.bg-slate-50'; 
 
-// Set a global timeout of 2 minutes (120000ms) to prevent slow network failures
+// Set a global timeout of 2 minutes
 test.setTimeout(120000);
 
-// ======================================================
-// TEST DATA (FINAL POLISHED VERSION)
-// ======================================================
+
+// TEST DATA
+
 const testCases = [
-    // --- POSITIVE SCENARIOS (Status: PASS) ---
+    // POSITIVE SCENARIOS
     { id: 'Pos_Fun_01', input: 'mama campus yanavaa', expected: 'මම campus යනවා' }, 
     { id: 'Pos_Fun_02', input: 'oyaa bath kaevadha?', expected: 'ඔයා බත් කැවද?' }, 
     { id: 'Pos_Fun_03', input: 'api heta rata yanavaa', expected: 'අපි හෙට රට යනවා' }, 
@@ -38,10 +37,9 @@ const testCases = [
     { id: 'Pos_Fun_21', input: 'matabadaginiyi', expected: 'මටබඩගිනියි' }, 
     { id: 'Pos_Fun_22', input: 'paan 1 k ganna', expected: 'පාන් 1 ක් ගන්න' }, 
     { id: 'Pos_Fun_23', input: 'api yanavaa. \n oyaa enavadha?', expected: 'අපි යනවා.' }, 
-    // FIXED: Changed 'nuwara' to 'nuvara' (v instead of w) to force correct Sinhala
     { id: 'Pos_Fun_24', input: 'nuvara', expected: 'නුවර' }, 
 
-    // --- NEGATIVE SCENARIOS (Status: FAIL) ---
+    // NEGATIVE SCENARIOS
     { id: 'Neg_Fun_01', input: 'iPhone 15 Pro', expected: 'iPhone 15 Pro', shouldFail: true }, 
     { id: 'Neg_Fun_02', input: 'Siistem32 Fayil', expected: 'System32 File', shouldFail: true }, 
     { id: 'Neg_Fun_03', input: 'yuser_neem_123', expected: 'user_name_123', shouldFail: true }, 
@@ -57,7 +55,6 @@ const testCases = [
 test.describe('IT3040 Assignment 1 - SwiftTranslator Tests', () => {
 
     test.beforeEach(async ({ page }) => {
-        // Increased page load timeout
         await page.goto(URL, { timeout: 60000 });
         await page.waitForLoadState('domcontentloaded');
     });
@@ -70,20 +67,19 @@ test.describe('IT3040 Assignment 1 - SwiftTranslator Tests', () => {
             await inputField.clear();
             await inputField.fill(data.input);
             
-            // Wait for conversion
             await page.waitForTimeout(2500);
 
             if (data.shouldFail) {
-                // Negative Test: Pass if output is GARBLED (Does NOT match expected English)
+                // Negative Test: Pass 
                 await expect(outputField).not.toContainText(data.expected);
             } else {
-                // Positive Test: Pass if output MATCHES expected Sinhala
+                // Positive Test: Pass if output Matches expected Sinhala
                 await expect(outputField).toContainText(data.expected);
             }
         });
     }
 
-    // --- UI SCENARIO (IMPROVED CLEANING) ---
+    // --- UI Scenario
     test('Pos_UI_01: Verify clearing input resets output', async ({ page }) => {
         const inputField = page.locator(INPUT_SELECTOR);
         const outputField = page.locator(OUTPUT_SELECTOR);
@@ -95,12 +91,12 @@ test.describe('IT3040 Assignment 1 - SwiftTranslator Tests', () => {
         // 2. Focus and Select All
         await inputField.click();
         await page.keyboard.press('Control+A');
-        await page.waitForTimeout(200); // Tiny pause to ensure selection
+        await page.waitForTimeout(200); 
         
         // 3. Delete
         await page.keyboard.press('Backspace');
         
-        // 4. Click outside to trigger "onBlur" event (forces UI update)
+        // 4. Click outside to trigger 
         await page.locator('body').click();
         
         await page.waitForTimeout(2000);
